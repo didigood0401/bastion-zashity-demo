@@ -1,55 +1,154 @@
 'use strict';
-const PRACTICE=[
- ['Долги','Банкротство, розыск имущества и взыскание',['Банкротство','Розыск имущества должников','Взыскание долгов']],
- ['Финансы и банки','Защита активов и финансовая безопасность',['Корпоративные финансы','Защита активов','Консультации по финансовой безопасности']],
- ['Корпоративные вопросы','Споры, сделки и права акционеров',['Медиация корпоративных споров','Сопровождение сделок','Договоры с акционерами','Защита прав акционеров','Режим коммерческой тайны','Защита от злоупотреблений проверяющих органов']],
- ['Налогообложение','Налоговые споры и планирование',['Налоговые споры','Возмещение НДС','Снижение налоговых требований','Обжалование ненормативных актов','Структурирование налогов','Международное налоговое планирование','Косвенные налоги','Подготовка к проверкам']],
- ['Уголовные дела','Защита на всех стадиях процесса',['Защита в процессе','Представительство в суде','Апелляционная и кассационная инстанции']],
- ['Земельные споры','Кадастр, землепользование, строительство',['Исправление кадастровых ошибок','Смена вида разрешённого использования','Документы для разрешения на строительство']],
- ['Медиа-поддержка','Деловая и личная репутация',['Защита деловой и личной репутации','Сопровождение судебных споров','Опровержение клеветы']]
-];
-const TEAM=[
- ['Михаил Юрьевич Василега','Председатель президиума коллегии','Адвокат. Председатель Общероссийского профсоюза арбитражных управляющих.','vasilega.png'],
- ['Павел Алексеевич Дашевский','Сопредседатель коллегии','Аспирант кафедры гражданского права АТИСО, юрист, общественный деятель, руководитель Российского антикризисного союза.','pdashevsky.png'],
- ['Екатерина Игоревна Дашевская','Заместитель председателя президиума','Правозащитник, общественный деятель, преподаватель юридического факультета магистратуры АТИСО, журналист.','edashevskaya.png'],
- ['Иван Северович Сидоров','Адвокат коллегии','Правозащитник, общественный деятель, магистр юриспруденции.','sidorov.png']
-];
 const $=(s,r=document)=>r.querySelector(s);
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
-$('#cards').innerHTML=PRACTICE.map((p,i)=>`<button class="card rv" style="--d:${i%4*.08}s" aria-expanded="false"><i>0${i+1}</i><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p><ul>${p[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><span class="more">Подробнее +</span></button>`).join('');
-$('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const o=c.classList.toggle('open');c.setAttribute('aria-expanded',o);$('.more',c).textContent=o?'Свернуть −':'Подробнее +'});
-
-$('#team-list').innerHTML=TEAM.map((t,i)=>`<article class="person rv" style="--d:${i*.1}s"><div class="ph"><img src="img/${t[3]}" alt="${esc(t[0])}" width="542" height="560" loading="lazy"></div><div class="pb"><h3>${esc(t[0])}</h3><p class="role">${esc(t[1])}</p><p>${esc(t[2])}</p></div></article>`).join('');
-
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mobile=matchMedia('(max-width:860px)');
+document.documentElement.classList.toggle('no-js',false);
 $('#yr').textContent=new Date().getFullYear();
 
-// header, menu
-const top=$('#top'),nav=$('#nav'),bg=$('#burger');
-const onScroll=()=>top.classList.toggle('scrolled',scrollY>30);onScroll();addEventListener('scroll',onScroll,{passive:true});
-const setMenu=o=>{nav.classList.toggle('open',o);bg.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':''};
-bg.onclick=()=>setMenu(!nav.classList.contains('open'));
+/* header, progress, helpers */
+const hdr=$('#top'),bar=$('#progress'),totop=$('#totop'),mbar=$('#mbar');
+let tick=false;
+function onScroll(){
+  if(tick)return;tick=true;
+  requestAnimationFrame(()=>{
+    const y=scrollY,max=document.documentElement.scrollHeight-innerHeight;
+    hdr.classList.toggle('scrolled',y>30);
+    bar.style.transform=`scaleX(${max>0?Math.min(y/max,1):0})`;
+    totop.classList.toggle('show',y>innerHeight);
+    mbar.classList.toggle('show',y>innerHeight*.7);
+    manifestUpdate();
+    tick=false;
+  });
+}
+addEventListener('scroll',onScroll,{passive:true});
+addEventListener('resize',onScroll);
+totop.onclick=()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+
+/* mobile menu */
+const nav=$('#nav'),burger=$('#burger');
+function setMenu(open){
+  nav.classList.toggle('open',open);
+  burger.setAttribute('aria-expanded',open);
+  burger.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню');
+  document.body.style.overflow=open?'hidden':'';
+}
+burger.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));
 nav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+mobile.addEventListener('change',()=>setMenu(false));
 
-// reveal + counters
-const count=el=>{const n=+el.dataset.count,pre=el.dataset.prefix||'';if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();(function f(t){const k=Math.min((t-t0)/1400,1),v=Math.round(n*(1-Math.pow(1-k,3)));el.textContent=pre+v;if(k<1)requestAnimationFrame(f)})(t0)};
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');const b=$('[data-count]',e.target);if(b)count(b);io.unobserve(e.target)}}),{threshold:.15});
-document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+/* reveal + counters */
+function count(el){
+  const n=+el.dataset.count,pre=el.dataset.prefix||'';
+  if(reduce){el.textContent=pre+n;return}
+  const t0=performance.now();
+  (function f(t){const k=Math.min((t-t0)/1600,1);el.textContent=pre+Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0);
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  e.target.classList.add('in');
+  const c=$('[data-count]',e.target);if(c)count(c);
+  io.unobserve(e.target);
+}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+$$('.rv').forEach(el=>io.observe(el));
 
-// form
-const form=$('#form'),st=$('#status');
-const rules={name:v=>v.trim().length>=2||'Укажите имя',phone:v=>v.replace(/\D/g,'').length>=10||'Укажите телефон полностью',msg:v=>v.trim().length>=5||'Опишите суть вопроса',agree:(v,el)=>el.checked||'Необходимо согласие'};
-const check=el=>{const r=rules[el.name]?.(el.value,el),ok=r===true;const err=el.type==='checkbox'?$('[data-for=agree]',form):el.parentElement.querySelector('.err');err.textContent=ok?'':r;el.classList.toggle('invalid',!ok);return ok};
-form.addEventListener('input',e=>{if(e.target.classList.contains('invalid'))check(e.target)});
-form.addEventListener('submit',async e=>{
- e.preventDefault();st.className='status';st.textContent='';
- const bad=[...form.elements].filter(el=>rules[el.name]).map(check).includes(false);
- if(bad){$('.invalid',form)?.focus();return}
- const d=Object.fromEntries(new FormData(form));const ep=form.dataset.endpoint;
- if(ep){try{const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:d.name,phone:d.phone,msg:d.msg})});if(!r.ok)throw 0;st.className='status ok';st.textContent='Заявка отправлена. Мы свяжемся с вами в рабочее время.';form.reset()}catch{st.textContent='Не удалось отправить. Позвоните: +7 903 700 00 74.'}return}
- // Сервер не подключён: открываем почтовую программу с готовым письмом
- const body=`Имя: ${d.name}\nТелефон: ${d.phone}\n\n${d.msg}`;
- location.href=`mailto:info@advokat.ru?subject=${encodeURIComponent('Заявка на консультацию')}&body=${encodeURIComponent(body)}`;
- st.textContent='Открыли письмо в вашей почтовой программе — отправьте его, чтобы заявка дошла до коллегии.';
+/* manifest: подсветка слов при прокрутке */
+const man=$('#manifest');
+const words=man.textContent.trim().split(/\s+/);
+man.innerHTML=words.map(w=>`<span class="w">${w}</span>`).join(' ');
+const wEls=$$('.w',man);
+function manifestUpdate(){
+  const r=man.getBoundingClientRect(),vh=innerHeight;
+  const p=reduce?1:Math.min(Math.max((vh*.85-r.top)/(r.height+vh*.35),0),1);
+  const k=Math.round(p*wEls.length*1.05);
+  wEls.forEach((w,i)=>w.classList.toggle('on',i<k));
+}
+
+/* направления практики */
+const items=$$('.pi');
+function openItem(li,toggle){
+  const was=li.classList.contains('on');
+  items.forEach(i=>{i.classList.toggle('on',false);$('.pb',i).setAttribute('aria-expanded','false')});
+  if(was&&toggle&&mobile.matches)return;
+  li.classList.add('on');$('.pb',li).setAttribute('aria-expanded','true');
+  if(mobile.matches)setTimeout(()=>li.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'}),60);
+}
+items.forEach(li=>{
+  $('.pb',li).addEventListener('click',()=>openItem(li,true));
+  $('.pb',li).addEventListener('mouseenter',()=>{
+    if(!mobile.matches&&!li.classList.contains('on')&&matchMedia('(hover:hover)').matches)openItem(li,false);
+  });
 });
+$$('[data-topic]').forEach(a=>a.addEventListener('click',()=>{$('#f-topic').value=a.dataset.topic}));
+
+/* подсветка за курсором */
+$$('.pp,.bx').forEach(el=>el.addEventListener('pointermove',e=>{
+  const r=el.getBoundingClientRect();
+  el.style.setProperty('--mx',(e.clientX-r.left)+'px');
+  el.style.setProperty('--my',(e.clientY-r.top)+'px');
+}));
+
+/* форма */
+const form=$('#form'),st=$('#status'),phone=$('#f-phone');
+let prevDigits='';
+function fmtPhone(raw,back){
+  let d=raw.replace(/\D/g,'');
+  if(d[0]==='8')d='7'+d.slice(1);
+  else if(d.length&&d[0]!=='7')d='7'+d;
+  if(back&&d===prevDigits)d=d.slice(0,-1);
+  d=d.slice(0,11);prevDigits=d;
+  if(!d)return '';
+  let s='+7';
+  if(d.length>1)s+=' ('+d.slice(1,4);
+  if(d.length>=4)s+=')';
+  if(d.length>4)s+=' '+d.slice(4,7);
+  if(d.length>7)s+='-'+d.slice(7,9);
+  if(d.length>9)s+='-'+d.slice(9,11);
+  return s;
+}
+const BACK='deleteContentBackward';
+phone.addEventListener('input',e=>{phone.value=fmtPhone(phone.value,e.inputType===BACK)});
+const rules={
+  name:v=>v.trim().length>=2||'Укажите, как к вам обращаться',
+  phone:v=>v.replace(/\D/g,'').length>=11||'Введите номер телефона полностью',
+  msg:v=>v.trim().length>=5||'Коротко опишите суть вопроса',
+  agree:(v,el)=>el.checked||'Нужно согласие на обработку данных'
+};
+function check(el){
+  const r=rules[el.name](el.value,el),ok=r===true;
+  const err=el.type==='checkbox'?$('[data-for=agree]',form):el.parentElement.querySelector('.err');
+  err.textContent=ok?'':r;
+  el.classList.toggle('invalid',!ok);
+  el.setAttribute('aria-invalid',!ok);
+  return ok;
+}
+const fields=()=>[...form.elements].filter(el=>rules[el.name]);
+form.addEventListener('input',e=>{if(e.target.classList.contains('invalid'))check(e.target)});
+form.addEventListener('change',e=>{if(e.target.type==='checkbox')check(e.target)});
+form.addEventListener('submit',async e=>{
+  e.preventDefault();st.className='status';st.textContent='';
+  const res=fields().map(check);
+  if(res.includes(false)){fields()[res.indexOf(false)].focus();return}
+  const d=Object.fromEntries(new FormData(form));
+  const ep=form.dataset.endpoint;
+  const btn=$('button[type=submit]',form);
+  if(ep){
+    btn.disabled=true;
+    try{
+      const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name:d.name,phone:d.phone,topic:d.topic,message:d.msg})});
+      if(!r.ok)throw new Error(r.status);
+      st.className='status ok';st.textContent='Заявка отправлена. Мы свяжемся с вами в рабочее время.';form.reset();
+    }catch{
+      st.textContent='Не удалось отправить заявку. Позвоните нам: +7 903 700 00 74.';
+    }
+    btn.disabled=false;return;
+  }
+  /* Сервер не подключён: открываем почтовую программу с готовым письмом */
+  const body=`Имя: ${d.name}\nТелефон: ${d.phone}\nНаправление: ${d.topic||'не указано'}\n\n${d.msg}`;
+  st.className='status ok';
+  st.textContent='Открываем письмо в вашей почтовой программе — отправьте его, чтобы заявка дошла до коллегии.';
+  location.href=`mailto:info@advokat.ru?subject=${encodeURIComponent('Заявка на консультацию')}&body=${encodeURIComponent(body)}`;
+});
+
+onScroll();manifestUpdate();
