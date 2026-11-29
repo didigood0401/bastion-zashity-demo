@@ -447,3 +447,46 @@ html.no-js .ph{clip-path:none}
 @media(max-width:1100px) and (min-width:601px){.person .ph{aspect-ratio:1/1}}
 @media(max-width:860px){.hero h1{font-size:clamp(40px,9.4vw,76px)}}
 @media(max-width:600px){.hero h1{font-size:clamp(34px,10.1vw,52px)}.team{grid-auto-rows:1fr}.person .ph{flex-basis:42%;width:42%}}
+/* ===== Полировка вёрстки: без отрицательных отступов ===== */
+.hw{margin:0;padding:0 .06em .1em 0}
+.steps{gap:0}
+.steps li{padding-right:clamp(20px,3vw,44px)}
+.steps li:not(:last-child)::before{left:70px;right:14px}
+.faq summary{padding-right:6px}
+.faq summary::after{display:grid;place-items:center;width:28px;height:28px;line-height:1}
+
+/* первый экран: арка с кольцами внутри собственного блока */
+.hero{padding-top:104px}
+.hero-grid{padding-block:12px 28px}
+.hero-stats{padding:22px 0}
+.arch{position:relative;width:min(100%,calc(60svh*.8 + 72px));justify-self:end;margin:0;padding:36px 36px 0}
+.arch::before{inset:0;opacity:.28}
+.arch::after{inset:18px;opacity:.6}
+.arch-frame{width:100%;height:auto;aspect-ratio:4/5}
+.arch .badge{left:0;bottom:48px;max-width:220px}
+.arch-tag{right:8px;bottom:0}
+@media(max-width:1180px){
+ .team{grid-template-columns:repeat(2,1fr)}
+ .person .role{min-height:0}
+ .person .ph{aspect-ratio:1/1}
+}
+@media(max-width:860px){
+ .hero{padding-top:96px}
+ .arch{justify-self:center;width:min(88%,420px);padding:28px 28px 0}
+ .arch::after{inset:14px}
+ .arch .badge{left:0;bottom:28px;max-width:190px}
+ .steps li:not(:last-child)::before{display:none}
+}
+@media(max-width:600px){
+ .arch{width:min(90%,360px);padding:24px 24px 0}
+ .team{grid-auto-rows:auto;gap:18px}
+ .person{flex-direction:column}
+ .person .ph{flex:none;width:100%;height:auto;aspect-ratio:5/4;align-self:auto;border-right:0;border-bottom:2px solid var(--gold)}
+ .person .ph img{object-position:50% 12%}
+ .person .pt{padding:20px 20px 24px;justify-content:flex-start}
+ .person .role{font-size:11px;margin-bottom:10px}
+ .person .pt h3{font-size:25px}
+ .person .pt p:not(.role){font-size:14.5px;line-height:1.55}
+}
+@media(max-width:600px){.team{grid-template-columns:1fr}}
+.faq summary{padding-right:10px}
