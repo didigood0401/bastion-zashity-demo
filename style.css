@@ -490,3 +490,24 @@ html.no-js .ph{clip-path:none}
 }
 @media(max-width:600px){.team{grid-template-columns:1fr}}
 .faq summary{padding-right:10px}
+/* ===== Типографика: переносы и баланс строк ===== */
+body{overflow-wrap:break-word;hyphens:manual}
+h1,h2,h3,.big,.manifest,.ps,.duo-a figcaption b,.city figcaption b,.bigtel{text-wrap:balance}
+p,li,dd,dt,figcaption span,.role,.lead,.cl{text-wrap:pretty}
+.person .pt h3{min-height:2.15em;display:block;background-image:none;padding-bottom:0}
+@media(max-width:1180px){.person .pt h3{min-height:0}}
+@media(max-width:600px){
+ .eyebrow{letter-spacing:.16em;font-size:11px;gap:10px;margin-bottom:20px}
+ .eyebrow::before{width:26px}
+}
+/* карточки команды: общие строки (subgrid) — должности, имена и описания выровнены */
+.manifest{text-wrap:pretty}
+.faq summary{text-wrap:balance}
+@media(min-width:601px){
+ .person{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}
+ .person .ph{align-self:start;height:auto}
+ .person .pt{display:contents}
+ .person .pt .role{min-height:0;margin:0;padding:24px 22px 0}
+ .person .pt h3{min-height:0;margin:0;padding:12px 22px 0}
+ .person .pt p:not(.role){margin:0;padding:12px 22px 28px}
+}

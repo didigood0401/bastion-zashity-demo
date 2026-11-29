@@ -4,6 +4,35 @@ const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mobile=matchMedia('(max-width:860px)');
 document.documentElement.classList.toggle('no-js',false);
+
+/* типографика: неразрывные пробелы после предлогов и перед тире */
+const SHORT=/^(в|во|и|к|ко|о|об|от|до|по|за|на|не|ни|но|а|с|со|у|из|без|для|при|над|под|или|как|что|мы|вы|же|ли|бы)$/i;
+const NB=' ';
+function typo(s){
+  s=s.replace(/\s+—/g,NB+'—');
+  s=s.replace(/\+7[ \u00A0](\d{3})[ \u00A0](\d{3})[ \u00A0](\d{2})[ \u00A0](\d{2})/g,'+7'+NB+'$1'+NB+'$2'+NB+'$3'+NB+'$4');
+  for(let k=0;k<2;k++)s=s.replace(/(^|[\s(« ])([а-яёА-ЯЁ]{1,3})[ \t\n]+(?=\S)/g,(m,p,w)=>SHORT.test(w)?p+w+NB:m);
+  return s;
+}
+(function(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+    if(!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+    const p=n.parentElement;
+    if(p.closest('script,style,h1,.sh,.manifest,textarea,select,option,.wordmark'))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT}});
+  const list=[];while(w.nextNode())list.push(w.currentNode);
+  list.forEach(n=>{n.nodeValue=typo(n.nodeValue)});
+})();
+function glue(tokens){
+  const out=[];let hold='';
+  tokens.forEach(t=>{
+    if(SHORT.test(t)&&t.length<=3){hold+=t+NB;return}
+    out.push(hold+t);hold='';
+  });
+  if(hold)out.push(hold.replace(new RegExp(NB+'$'),''));
+  return out;
+}
+
 $('#yr').textContent=new Date().getFullYear();
 
 /* header, progress, helpers */
@@ -55,7 +84,7 @@ $$('.rv').forEach(el=>io.observe(el));
 
 /* manifest: подсветка слов при прокрутке */
 const man=$('#manifest');
-const words=man.textContent.trim().split(/\s+/);
+const words=glue(man.textContent.trim().split(/\s+/));
 man.innerHTML=words.map(w=>`<span class="w">${w}</span>`).join(' ');
 const wEls=$$('.w',man);
 function manifestUpdate(){
@@ -150,18 +179,22 @@ form.addEventListener('submit',async e=>{
 
 
 /* ===== финальная доработка ===== */
+
 /* заголовки по словам */
 let hn=0;
 function splitNode(node){
   [...node.childNodes].forEach(c=>{
     if(c.nodeType===3){
       const frag=document.createDocumentFragment();
-      c.textContent.split(/(\s+)/).forEach(w=>{
-        if(!w)return;
-        if(/^\s+$/.test(w)){frag.append(' ');return}
+      const parts=c.textContent.split(/(\s+)/).filter(Boolean);
+      const words=glue(parts.filter(x=>!/^\s+$/.test(x)));
+      if(/^\s/.test(c.textContent))frag.append(' ');
+      words.forEach((w,wi)=>{
+        if(wi)frag.append(' ');
         const o=document.createElement('span');o.className='hw';o.setAttribute('aria-hidden','true');
         const i=document.createElement('span');i.style.setProperty('--i',hn++);i.textContent=w;o.append(i);frag.append(o);
       });
+      if(/\s$/.test(c.textContent))frag.append(' ');
       c.replaceWith(frag);
     }else if(c.nodeType===1)splitNode(c);
   });
