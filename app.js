@@ -7,7 +7,7 @@ document.documentElement.classList.toggle('no-js',false);
 $('#yr').textContent=new Date().getFullYear();
 
 /* header, progress, helpers */
-const hdr=$('#top'),bar=$('#progress'),totop=$('#totop'),mbar=$('#mbar');
+const hdr=$('#top'),bar=$('#progress'),totop=$('#totop');
 let tick=false;
 function onScroll(){
   if(tick)return;tick=true;
@@ -16,7 +16,7 @@ function onScroll(){
     hdr.classList.toggle('scrolled',y>30);
     bar.style.transform=`scaleX(${max>0?Math.min(y/max,1):0})`;
     totop.classList.toggle('show',y>innerHeight);
-    mbar.classList.toggle('show',y>innerHeight*.7);
+    fabUpdate();
     manifestUpdate();parUpdate();
     tick=false;
   });
@@ -199,4 +199,18 @@ if(archEl&&matchMedia('(hover:hover) and (min-width:861px)').matches&&!reduce){
 
 /* FAQ: открыт один пункт */
 $$('.faq details').forEach(d=>{d.name='faq'});
+
+/* мобильная кнопка «Контакты» */
+const fab=$('#fab'),fabBtn=$('#fab-btn');
+const fabZones=['#consult','#contacts','.foot'].map(s=>$(s));
+function fabUpdate(){
+  const busy=fabZones.some(z=>{const r=z.getBoundingClientRect();return r.top<innerHeight*.92&&r.bottom>0});
+  const show=scrollY>innerHeight*.6&&!busy;
+  fab.classList.toggle('show',show);
+  if(!show)setFab(false);
+}function setFab(o){fab.classList.toggle('open',o);fabBtn.setAttribute('aria-expanded',o)}
+fabBtn.addEventListener('click',()=>setFab(!fab.classList.contains('open')));
+fab.addEventListener('click',e=>{if(e.target.closest('.fab-menu a'))setFab(false)});
+document.addEventListener('click',e=>{if(!e.target.closest('#fab'))setFab(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')setFab(false)});
 onScroll();manifestUpdate();
