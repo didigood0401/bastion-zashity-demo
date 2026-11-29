@@ -17,7 +17,7 @@ function onScroll(){
     bar.style.transform=`scaleX(${max>0?Math.min(y/max,1):0})`;
     totop.classList.toggle('show',y>innerHeight);
     mbar.classList.toggle('show',y>innerHeight*.7);
-    manifestUpdate();
+    manifestUpdate();parUpdate();
     tick=false;
   });
 }
@@ -151,4 +151,55 @@ form.addEventListener('submit',async e=>{
   location.href=`mailto:info@advokat.ru?subject=${encodeURIComponent('Заявка на консультацию')}&body=${encodeURIComponent(body)}`;
 });
 
+
+/* ===== финальная доработка ===== */
+/* заголовки по словам */
+let hn=0;
+function splitNode(node){
+  [...node.childNodes].forEach(c=>{
+    if(c.nodeType===3){
+      const frag=document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach(w=>{
+        if(!w)return;
+        if(/^\s+$/.test(w)){frag.append(' ');return}
+        const o=document.createElement('span');o.className='hw';o.setAttribute('aria-hidden','true');
+        const i=document.createElement('span');i.style.setProperty('--i',hn++);i.textContent=w;o.append(i);frag.append(o);
+      });
+      c.replaceWith(frag);
+    }else if(c.nodeType===1)splitNode(c);
+  });
+}
+$$('.sh').forEach(h=>{hn=0;h.setAttribute('aria-label',h.textContent.trim().replace(/\s+/g,' '));splitNode(h);io.observe(h)});
+
+/* параллакс изображений */
+const par=$$('.imgbox,.sec-bg');
+function parUpdate(){
+  if(reduce)return;
+  par.forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.bottom<-100||r.top>innerHeight+100)return;
+    el.style.setProperty('--py',(((r.top+r.height/2-innerHeight/2)/innerHeight)*-36).toFixed(1)+'px');
+  });
+}
+parUpdate();
+
+/* подсветка активного пункта меню */
+const links=$$('.nav>a[href^="#"]');
+const so=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting)links.forEach(a=>a.classList.toggle('act',a.getAttribute('href')==='#'+e.target.id));
+}),{rootMargin:'-45% 0px -50% 0px'});
+links.forEach(a=>{const s=$(a.getAttribute('href'));if(s)so.observe(s)});
+
+/* наклон арки в hero */
+const archEl=$('.arch');
+if(archEl&&matchMedia('(hover:hover) and (min-width:861px)').matches&&!reduce){
+  $('#hero').addEventListener('pointermove',e=>{
+    const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+    archEl.style.setProperty('--ry',(x*7).toFixed(2)+'deg');archEl.style.setProperty('--rx',(-y*5).toFixed(2)+'deg');
+  });
+  $('#hero').addEventListener('pointerleave',()=>{archEl.style.setProperty('--ry','0deg');archEl.style.setProperty('--rx','0deg')});
+}
+
+/* FAQ: открыт один пункт */
+$$('.faq details').forEach(d=>{d.name='faq'});
 onScroll();manifestUpdate();

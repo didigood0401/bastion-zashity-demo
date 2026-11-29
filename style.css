@@ -274,3 +274,84 @@ em{font-style:italic;color:var(--gold)}
  .rv,.hero h1 .ln>span,.lead,.cta-row,.arch,.hero .eyebrow{opacity:1;transform:none}
  .mq-track{animation:none}
 }
+/* ===== Финальная доработка ===== */
+.btn{position:relative;overflow:hidden}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);transform:translateX(-130%);transition:transform .9s var(--ease);pointer-events:none}
+.btn:hover::before{transform:translateX(130%)}
+.btn:active{transform:translateY(0) scale(.98)}
+.sec:not(.consult)::before{content:"";position:absolute;top:0;left:50%;width:min(1200px,100% - 48px);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(196,164,106,.55),transparent);z-index:2}
+.sec>.wrap{position:relative;z-index:1}
+.nav>a.act{color:#fff}.nav>a.act::after{transform:scaleX(1)}
+
+/* заголовки по словам */
+.hw{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .07em .12em 0;margin:0 -.07em -.12em 0}
+.hw>span{display:inline-block;transform:translateY(112%);transition:transform 1.05s var(--ease);transition-delay:calc(var(--i,0)*.07s)}
+.sh.in .hw>span{transform:none}
+
+/* hero: наклон арки */
+.arch{transform:perspective(1100px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform .5s var(--ease)}
+
+/* фото: появление и параллакс */
+.imgbox{position:relative;overflow:hidden;background:var(--navy2);clip-path:inset(0 0 100% 0);transition:clip-path 1.4s var(--ease)}
+.in .imgbox,.imgbox.in{clip-path:inset(0)}
+html.no-js .imgbox{clip-path:none}
+.imgbox img,.sec-bg img{width:100%;height:100%;object-fit:cover;transform:translate3d(0,var(--py,0px),0) scale(1.16);will-change:transform}
+.duo{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(20px,3vw,44px);margin-top:clamp(60px,8vw,120px);align-items:start}
+.duo figure{position:relative;margin:0}
+.duo-a .imgbox{aspect-ratio:4/3}.duo-b{margin-top:clamp(40px,9vw,140px)!important}.duo-b .imgbox{aspect-ratio:3/4}
+.duo-a .imgbox::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(11,17,31,.8))}
+.duo-a img,.duo-b img{filter:grayscale(.55) contrast(1.04)}
+.duo-a figcaption{position:absolute;left:clamp(20px,3vw,40px);right:20px;bottom:clamp(18px,3vw,36px);display:flex;flex-direction:column;gap:8px;z-index:2}
+.duo-a figcaption b{font:500 clamp(24px,3vw,40px)/1.1 var(--serif);color:#fff;max-width:18ch}
+.duo-a figcaption span{font-size:14px;color:#c9cfdd}
+.duo-b figcaption{margin-top:14px;font:italic 400 17px var(--serif);color:#59617a}
+.city{position:relative;margin:clamp(56px,7vw,100px) 0 0}
+.city .imgbox{height:clamp(260px,38vw,500px)}
+.city .imgbox::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,17,31,.8),rgba(11,17,31,.1) 70%)}
+.city img{filter:grayscale(.4) contrast(1.05)}
+.city figcaption{position:absolute;left:clamp(22px,4vw,56px);bottom:clamp(22px,4vw,48px);z-index:2;display:flex;flex-direction:column;gap:6px}
+.city figcaption span{font:500 11px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.city figcaption b{font:500 clamp(24px,3.4vw,44px)/1.1 var(--serif);color:#fff}
+.sec-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sec-bg img{opacity:.16;filter:grayscale(1);-webkit-mask-image:linear-gradient(90deg,transparent 15%,#000);mask-image:linear-gradient(90deg,transparent 15%,#000)}
+#process{overflow:hidden}
+
+/* практика: наполнение панели */
+.pimg{position:relative;height:clamp(120px,14vw,180px);overflow:hidden;margin-bottom:28px;background:var(--navy)}
+.pimg img{width:100%;height:100%;object-fit:cover;filter:grayscale(.7) brightness(.78) contrast(1.05);transition:transform 1.4s var(--ease)}
+.pp:hover .pimg img{transform:scale(1.06)}
+.pimg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,var(--navy2))}
+.pimg span{position:absolute;right:14px;top:12px;z-index:2;font:italic 400 15px var(--serif);color:var(--gold)}
+.pp li{display:grid;grid-template-columns:30px 1fr;column-gap:10px;row-gap:3px}
+.pp li::before{grid-row:1/3}
+.pp li b{font:500 16px/1.4 var(--sans);color:#fff}
+.pp li span{grid-column:2;font-size:14px;line-height:1.55;color:#97a0b5}
+
+/* команда: рамка и подчёркивание */
+.ph::before{content:"";position:absolute;inset:14px;border:1px solid var(--gold);opacity:0;transform:scale(.94);transition:.7s var(--ease);z-index:2;pointer-events:none}
+.person:hover .ph::before{opacity:.65;transform:none}
+.pt h3{background:linear-gradient(var(--goldt),var(--goldt)) 0 100%/0 1px no-repeat;transition:background-size .7s var(--ease);display:inline;padding-bottom:3px}
+.person:hover .pt h3{background-size:100% 1px}
+.ph{clip-path:inset(0 0 100% 0);transition:clip-path 1.3s var(--ease)}
+.in .ph{clip-path:inset(0)}
+html.no-js .ph{clip-path:none}
+
+/* FAQ */
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;font:500 clamp(20px,2vw,26px)/1.25 var(--serif);color:#fff;transition:color .3s}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:300 28px/1 var(--sans);color:var(--gold);transition:transform .4s var(--ease);flex:none}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq summary:hover{color:var(--gold)}
+.faq details p{padding:0 40px 26px 0;color:#a7b0c5;font-size:16px;animation:panel .5s var(--ease)}
+.faq p a{color:var(--gold);border-bottom:1px solid var(--line)}
+#faq .cl a{color:var(--gold)}
+.credits{max-width:80ch;line-height:1.7;margin-bottom:10px}
+
+@media(max-width:860px){
+ .duo{grid-template-columns:1fr}.duo-b{margin-top:0!important;max-width:70%}.duo-b .imgbox{aspect-ratio:4/5}
+ .arch{transform:none!important}
+}
+@media(max-width:600px){.duo-b{max-width:100%}.faq details p{padding-right:0}}
+@media(prefers-reduced-motion:reduce){.imgbox,.ph{clip-path:none!important}.hw>span{transform:none!important}.imgbox img,.sec-bg img{transform:scale(1.05)!important}}
