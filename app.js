@@ -76,9 +76,6 @@ function openItem(li,toggle){
 }
 items.forEach(li=>{
   $('.pb',li).addEventListener('click',()=>openItem(li,true));
-  $('.pb',li).addEventListener('mouseenter',()=>{
-    if(!mobile.matches&&!li.classList.contains('on')&&matchMedia('(hover:hover)').matches)openItem(li,false);
-  });
 });
 $$('[data-topic]').forEach(a=>a.addEventListener('click',()=>{$('#f-topic').value=a.dataset.topic}));
 

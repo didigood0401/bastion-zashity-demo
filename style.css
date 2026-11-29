@@ -360,3 +360,4 @@ html.no-js .ph{clip-path:none}
 .ph::after{height:28%;background:linear-gradient(transparent,rgba(11,17,31,.28))}
 .arch-frame::after{background:linear-gradient(180deg,transparent 70%,rgba(11,17,31,.4))}
 .person:hover .ph img{filter:none!important;transform:scale(1.04)}
+@media(max-width:860px){.top.scrolled{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(11,17,31,.97)}}
