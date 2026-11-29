@@ -355,3 +355,8 @@ html.no-js .ph{clip-path:none}
 }
 @media(max-width:600px){.duo-b{max-width:100%}.faq details p{padding-right:0}}
 @media(prefers-reduced-motion:reduce){.imgbox,.ph{clip-path:none!important}.hw>span{transform:none!important}.imgbox img,.sec-bg img{transform:scale(1.05)!important}}
+/* Фото адвокатов — естественные цвета, как на действующем сайте */
+.ph img,.arch-frame img{filter:none!important}
+.ph::after{height:28%;background:linear-gradient(transparent,rgba(11,17,31,.28))}
+.arch-frame::after{background:linear-gradient(180deg,transparent 70%,rgba(11,17,31,.4))}
+.person:hover .ph img{filter:none!important;transform:scale(1.04)}
